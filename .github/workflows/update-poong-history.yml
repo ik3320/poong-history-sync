@@ -1,0 +1,51 @@
+name: Update Poong Today History
+
+on:
+  schedule:
+    # UTC 기준 6시간마다 실행 (KST 03:00, 09:00, 15:00, 21:00)
+    - cron: "0 */12 * * *"
+  workflow_dispatch:
+    inputs:
+      target_v2:
+        description: "스타대학2 시트도 함께 실행할지 여부 (true/false)"
+        required: false
+        default: "false"
+
+jobs:
+  run-poong-sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests
+
+      - name: Run poong.py (스타대학)
+        env:
+          GAS_WEB_APP_URL: ${{ secrets.GAS_WEB_APP_URL }}
+        run: |
+          python poong.py
+
+      - name: Run poong.py (스타대학2 - 선택)
+        if: ${{ github.event.inputs.target_v2 == 'true' }}
+        env:
+          GAS_WEB_APP_URL: ${{ secrets.GAS_WEB_APP_URL }}
+        run: |
+          python -c '
+          from pathlib import Path
+          p = Path("poong.py")
+          code = p.read_text(encoding="utf-8")
+          code = code.replace("USE_VERSION_2 = False", "USE_VERSION_2 = True", 1)
+          p.write_text(code, encoding="utf-8")
+          '
+          python poong.py
