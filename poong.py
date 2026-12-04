@@ -5,10 +5,10 @@ import time
 import requests
 
 
-GAS_WEBAPP_URL = os.environ.get(
+GAS_WEB_APP_URL = os.environ.get(
     "GAS_WEB_APP_URL",
-    "https://script.google.com/macros/s/AKfycbzqW473sr-eT9bhaVEGnqCxLVmSyxQilqvBqZ3eIaj9D87mOdOf7Tm8qVbAta78lzz1ng/exec"
-)
+    "https://script.google.com/macros/s/AKfycbzqW473sr-eT9bhaVEGnqCxLVmSyxQilqvBqZ3eIaj9D87mOdOf7Tm8qVbAta78lzz1ng/exec",
+).strip()
 
 USE_VERSION_2 = False  # True면 '스타대학2' 대상 (getPoongHistoryTargets2 / updatePoongTodayHistory2)
 START_YEAR = 2025
